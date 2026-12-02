@@ -18,19 +18,14 @@ class AdminJobPostingManagementTest extends TestCase
         $this->getJson('/api/admin/jobs')
             ->assertUnauthorized()
             ->assertJsonPath('message', 'Unauthenticated. Please log in to continue.');
-        $this->patchJson('/api/admin/jobs/1/status', [])->assertUnauthorized();
-        $this->deleteJson('/api/admin/jobs/1')->assertUnauthorized();
     }
 
     #[DataProvider('nonAdminRoles')]
     public function test_non_admin_users_are_forbidden(string $role): void
     {
-        $job = $this->createJobPosting();
         Sanctum::actingAs(User::factory()->create(['role' => $role]));
 
         $this->getJson('/api/admin/jobs')->assertForbidden();
-        $this->putJson("/api/admin/jobs/{$job->id}", [])->assertForbidden();
-        $this->deleteJson("/api/admin/jobs/{$job->id}")->assertForbidden();
     }
 
     public static function nonAdminRoles(): array
@@ -104,105 +99,20 @@ class AdminJobPostingManagementTest extends TestCase
             ->assertJsonPath('data.applications_count', 0);
     }
 
-    public function test_admin_can_update_job_posting(): void
+    public function test_admin_cannot_write_job_postings(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
         $job = $this->createJobPosting();
 
-        $this->putJson("/api/admin/jobs/{$job->id}", [
-            'title' => 'Senior Backend Developer',
-            'location' => 'Jakarta',
-            'employment_type' => 'Kontrak',
-            'salary_min' => 5000000,
-            'salary_max' => 8000000,
-            'description' => 'Membangun layanan backend.',
-            'requirements' => 'Menguasai PHP dan MySQL.',
-            'status' => 'open',
-        ])->assertOk()
-            ->assertJsonPath('data.title', 'Senior Backend Developer');
+        $this->putJson("/api/admin/jobs/{$job->id}", ['title' => 'Hacked'])->assertMethodNotAllowed();
+        $this->deleteJson("/api/admin/jobs/{$job->id}")->assertMethodNotAllowed();
+        $this->patchJson("/api/admin/jobs/{$job->id}/status", ['status' => 'closed'])->assertNotFound();
 
         $this->assertDatabaseHas('job_postings', [
             'id' => $job->id,
-            'title' => 'Senior Backend Developer',
-            'location' => 'Jakarta',
+            'title' => 'Backend Developer',
             'status' => 'open',
         ]);
-    }
-
-    public function test_invalid_status_when_updating_is_rejected(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
-        $job = $this->createJobPosting();
-
-        $this->putJson("/api/admin/jobs/{$job->id}", [
-            'title' => $job->title,
-            'location' => $job->location,
-            'employment_type' => $job->employment_type,
-            'description' => $job->description,
-            'requirements' => $job->requirements,
-            'status' => 'archived',
-        ])->assertUnprocessable()
-            ->assertJsonValidationErrors(['status']);
-
-        $this->assertDatabaseHas('job_postings', [
-            'id' => $job->id,
-            'status' => 'open',
-        ]);
-    }
-
-    #[DataProvider('statusChanges')]
-    public function test_admin_can_change_job_posting_status(string $from, string $to): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
-        $job = $this->createJobPosting(['status' => $from]);
-
-        $this->patchJson("/api/admin/jobs/{$job->id}/status", ['status' => $to])
-            ->assertOk()
-            ->assertJsonPath('data.status', $to);
-
-        $this->assertDatabaseHas('job_postings', [
-            'id' => $job->id,
-            'status' => $to,
-        ]);
-    }
-
-    public static function statusChanges(): array
-    {
-        return [
-            'tutup lowongan' => ['open', 'closed'],
-            'buka lowongan' => ['closed', 'open'],
-        ];
-    }
-
-    public function test_unknown_status_is_rejected(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
-        $job = $this->createJobPosting();
-
-        $this->patchJson("/api/admin/jobs/{$job->id}/status", ['status' => 'archived'])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['status']);
-
-        $this->assertDatabaseHas('job_postings', [
-            'id' => $job->id,
-            'status' => 'open',
-        ]);
-    }
-
-    public function test_admin_can_delete_job_posting_with_applications(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
-        $job = $this->createJobPosting();
-        $applicant = User::factory()->create(['role' => 'job_seeker']);
-        $application = $applicant->applications()->create(['job_id' => $job->id]);
-
-        $this->deleteJson("/api/admin/jobs/{$job->id}")
-            ->assertOk()
-            ->assertJsonPath('message', 'Job posting and its applications deleted successfully.');
-
-        $this->assertDatabaseMissing('applications', ['id' => $application->id]);
-        $this->assertDatabaseMissing('job_postings', ['id' => $job->id]);
-        $this->assertDatabaseHas('companies', ['id' => $job->company_id]);
     }
 
     private function createJobPosting(array $attributes = []): JobPosting

@@ -44,27 +44,4 @@ class ApplicationApiController extends Controller
 
         return response()->json(['data' => $applications]);
     }
-
-    public function changeStatus(Request $request, Application $application): JsonResponse
-    {
-        $validated = $request->validate([
-            'status' => ['required', Rule::in(self::STATUSES)],
-        ]);
-
-        $application->update($validated);
-
-        return response()->json([
-            'message' => 'Application status updated successfully.',
-            'data' => $application->fresh()->load(['user:id,name,email', 'job:id,company_id,title']),
-        ]);
-    }
-
-    public function destroy(Application $application): JsonResponse
-    {
-        $application->delete();
-
-        return response()->json([
-            'message' => 'Application deleted successfully.',
-        ]);
-    }
 }

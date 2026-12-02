@@ -52,22 +52,6 @@ class CompanyApiController extends Controller
         ]);
     }
 
-    public function update(Request $request, Company $company): JsonResponse
-    {
-        $validated = $request->validate([
-            'company_name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:10000'],
-            'address' => ['nullable', 'string', 'max:5000'],
-        ]);
-
-        $company->update($validated);
-
-        return response()->json([
-            'message' => 'Company profile updated successfully.',
-            'data' => $company->fresh()->load('user:id,name,email'),
-        ]);
-    }
-
     public function destroy(Company $company): JsonResponse
     {
         DB::transaction(function () use ($company): void {

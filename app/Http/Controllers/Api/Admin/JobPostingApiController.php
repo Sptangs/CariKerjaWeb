@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\JobPosting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class JobPostingApiController extends Controller
@@ -67,61 +66,6 @@ class JobPostingApiController extends Controller
         return response()->json([
             'message' => 'Job posting details retrieved successfully.',
             'data' => $jobPosting,
-        ]);
-    }
-
-    public function update(Request $request, JobPosting $jobPosting): JsonResponse
-    {
-        $jobPosting->update($this->jobRules($request));
-
-        return response()->json([
-            'message' => 'Job posting updated successfully.',
-            'data' => $jobPosting->fresh()->load('company:id,company_name'),
-        ]);
-    }
-
-    public function changeStatus(Request $request, JobPosting $jobPosting): JsonResponse
-    {
-        $validated = $request->validate([
-            'status' => ['required', Rule::in(self::STATUSES)],
-        ]);
-
-        $jobPosting->update($validated);
-
-        return response()->json([
-            'message' => 'Job posting status updated successfully.',
-            'data' => $jobPosting->fresh(),
-        ]);
-    }
-
-    public function destroy(JobPosting $jobPosting): JsonResponse
-    {
-        DB::transaction(function () use ($jobPosting): void {
-            $jobPosting->applications()->delete();
-            $jobPosting->delete();
-        });
-
-        return response()->json([
-            'message' => 'Job posting and its applications deleted successfully.',
-        ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function jobRules(Request $request): array
-    {
-        return $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'location' => ['required', 'string', 'max:255'],
-            'employment_type' => ['required', 'string', 'max:50'],
-            'salary_min' => ['nullable', 'numeric', 'min:0'],
-            'salary_max' => ['nullable', 'numeric', 'min:0', 'gte:salary_min'],
-            'description' => ['required', 'string'],
-            'requirements' => ['required', 'string'],
-            'status' => ['required', Rule::in(self::STATUSES)],
-        ], [
-            'salary_max.gte' => 'The maximum salary must be greater than or equal to the minimum salary.',
         ]);
     }
 }

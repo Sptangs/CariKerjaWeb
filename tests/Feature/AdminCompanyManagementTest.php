@@ -19,7 +19,6 @@ class AdminCompanyManagementTest extends TestCase
         $this->getJson('/api/admin/companies')
             ->assertUnauthorized()
             ->assertJsonPath('message', 'Unauthenticated. Please log in to continue.');
-        $this->putJson('/api/admin/companies/1', [])->assertUnauthorized();
         $this->deleteJson('/api/admin/companies/1')->assertUnauthorized();
     }
 
@@ -30,7 +29,6 @@ class AdminCompanyManagementTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['role' => $role]));
 
         $this->getJson('/api/admin/companies')->assertForbidden();
-        $this->putJson("/api/admin/companies/{$company->id}", [])->assertForbidden();
         $this->deleteJson("/api/admin/companies/{$company->id}")->assertForbidden();
     }
 
@@ -94,37 +92,18 @@ class AdminCompanyManagementTest extends TestCase
         $this->getJson('/api/admin/companies/999')->assertNotFound();
     }
 
-    public function test_admin_can_update_company_profile(): void
+    public function test_admin_cannot_update_company_profile(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
         $company = $this->createCompany('PT Lama', 'hrd@lama.test');
 
         $this->putJson("/api/admin/companies/{$company->id}", [
             'company_name' => 'PT Baru Jaya',
-            'description' => 'Perusahaan teknologi.',
-            'address' => 'Jalan Merdeka No. 1, Madiun',
-        ])->assertOk()
-            ->assertJsonPath('data.company_name', 'PT Baru Jaya');
+        ])->assertMethodNotAllowed();
 
         $this->assertDatabaseHas('companies', [
             'id' => $company->id,
-            'company_name' => 'PT Baru Jaya',
-            'address' => 'Jalan Merdeka No. 1, Madiun',
-        ]);
-    }
-
-    public function test_company_name_is_required_when_updating(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
-        $company = $this->createCompany('PT Contoh', 'hrd@contoh.test');
-
-        $this->putJson("/api/admin/companies/{$company->id}", ['company_name' => ''])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['company_name']);
-
-        $this->assertDatabaseHas('companies', [
-            'id' => $company->id,
-            'company_name' => 'PT Contoh',
+            'company_name' => 'PT Lama',
         ]);
     }
 

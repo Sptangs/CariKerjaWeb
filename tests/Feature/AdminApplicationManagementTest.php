@@ -18,19 +18,14 @@ class AdminApplicationManagementTest extends TestCase
         $this->getJson('/api/admin/applications')
             ->assertUnauthorized()
             ->assertJsonPath('message', 'Unauthenticated. Please log in to continue.');
-        $this->patchJson('/api/admin/applications/1/status', [])->assertUnauthorized();
-        $this->deleteJson('/api/admin/applications/1')->assertUnauthorized();
     }
 
     #[DataProvider('nonAdminRoles')]
     public function test_non_admin_users_are_forbidden(string $role): void
     {
-        $application = $this->makeApplication();
         Sanctum::actingAs(User::factory()->create(['role' => $role]));
 
         $this->getJson('/api/admin/applications')->assertForbidden();
-        $this->patchJson("/api/admin/applications/{$application->id}/status", [])->assertForbidden();
-        $this->deleteJson("/api/admin/applications/{$application->id}")->assertForbidden();
     }
 
     public static function nonAdminRoles(): array
@@ -87,58 +82,19 @@ class AdminApplicationManagementTest extends TestCase
             ->assertJsonPath('data.data.0.job.title', 'UI UX Designer');
     }
 
-    #[DataProvider('statusChanges')]
-    public function test_admin_can_change_application_status(string $to): void
+    public function test_admin_cannot_write_applications(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
         $application = $this->makeApplication();
 
-        $this->patchJson("/api/admin/applications/{$application->id}/status", ['status' => $to])
-            ->assertOk()
-            ->assertJsonPath('data.status', $to);
-
-        $this->assertDatabaseHas('applications', [
-            'id' => $application->id,
-            'status' => $to,
-        ]);
-    }
-
-    public static function statusChanges(): array
-    {
-        return [
-            'terima' => ['accepted'],
-            'tolak' => ['rejected'],
-            'kembali menunggu' => ['pending'],
-        ];
-    }
-
-    public function test_invalid_application_status_is_rejected(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
-        $application = $this->makeApplication();
-
-        $this->patchJson("/api/admin/applications/{$application->id}/status", ['status' => 'reviewed'])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['status']);
+        $this->patchJson("/api/admin/applications/{$application->id}/status", ['status' => 'accepted'])
+            ->assertNotFound();
+        $this->deleteJson("/api/admin/applications/{$application->id}")->assertNotFound();
 
         $this->assertDatabaseHas('applications', [
             'id' => $application->id,
             'status' => 'pending',
         ]);
-    }
-
-    public function test_admin_can_delete_application(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
-        $application = $this->makeApplication();
-
-        $this->deleteJson("/api/admin/applications/{$application->id}")
-            ->assertOk()
-            ->assertJsonPath('message', 'Application deleted successfully.');
-
-        $this->assertDatabaseMissing('applications', ['id' => $application->id]);
-        $this->assertDatabaseHas('job_postings', ['id' => $application->job_id]);
-        $this->assertDatabaseHas('users', ['id' => $application->user_id]);
     }
 
     private function makeApplication(array $attributes = []): Application
