@@ -8,6 +8,7 @@
 "/app/config" = "config"
 "/app/database" = "database"
 "/app/certs" = "certs"
+"/app/storage/certs/isrgrootx1.pem" = "certs/isrgrootx1.pem"
 "/app/public/index.php" = "public/index.php"
 "/app/public/build" = "public/build"
 "/app/public/favicon.ico" = "public/favicon.ico"
