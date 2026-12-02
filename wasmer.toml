@@ -7,6 +7,7 @@
 "/app/bootstrap/providers.php" = "bootstrap/providers.php"
 "/app/config" = "config"
 "/app/database" = "database"
+"/app/certs" = "certs"
 "/app/public/index.php" = "public/index.php"
 "/app/public/build" = "public/build"
 "/app/public/favicon.ico" = "public/favicon.ico"

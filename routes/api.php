@@ -84,12 +84,13 @@ Route::get('/user', function (Request $request) {
 
 Route::get('/_diag', function () {
     $opts = config('database.connections.mysql.options');
-    $ca = $opts[\PDO::MYSQL_ATTR_SSL_CA] ?? env('MYSQL_ATTR_SSL_CA');
+    $ca = $opts[PDO::MYSQL_ATTR_SSL_CA] ?? env('MYSQL_ATTR_SSL_CA');
+
     return [
-        'openssl'     => extension_loaded('openssl'),
-        'pdo_mysql'   => extension_loaded('pdo_mysql'),
-        'ca_path'     => $ca,
-        'ca_exists'   => $ca ? file_exists($ca) : false,
-        'certs_dir'   => is_dir(base_path('storage/certs')) ? scandir(base_path('storage/certs')) : 'tidak ada',
+        'openssl' => extension_loaded('openssl'),
+        'pdo_mysql' => extension_loaded('pdo_mysql'),
+        'ca_path' => $ca,
+        'ca_exists' => $ca ? file_exists($ca) : false,
+        'certs_dir' => is_dir(base_path('certs')) ? scandir(base_path('certs')) : 'tidak ada',
     ];
 });
