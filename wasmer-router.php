@@ -3,6 +3,7 @@
 $writableDirectories = [
     __DIR__.'/storage/app/private/job-seeker-cv',
     __DIR__.'/storage/app/public',
+    __DIR__.'/storage/certs',
     __DIR__.'/storage/framework/cache/data',
     __DIR__.'/storage/framework/cache/laravel-excel',
     __DIR__.'/storage/framework/sessions',
