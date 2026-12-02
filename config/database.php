@@ -3,6 +3,12 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$mysqlSslCa = env('MYSQL_ATTR_SSL_CA', base_path('certs/isrgrootx1.pem'));
+
+if (is_string($mysqlSslCa) && $mysqlSslCa !== '' && ! str_starts_with($mysqlSslCa, DIRECTORY_SEPARATOR)) {
+    $mysqlSslCa = base_path($mysqlSslCa);
+}
+
 return [
 
     /*
@@ -60,7 +66,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA', base_path('certs/isrgrootx1.pem')),
+                Mysql::ATTR_SSL_CA => $mysqlSslCa,
             ]) : [],
         ],
 
@@ -80,7 +86,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA', base_path('certs/isrgrootx1.pem')),
+                Mysql::ATTR_SSL_CA => $mysqlSslCa,
             ]) : [],
         ],
 
