@@ -81,3 +81,15 @@ Route::get('/shuttles/{shuttle}', [ShuttleApiController::class, 'show'])->name('
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+Route::get('/_diag', function () {
+    $opts = config('database.connections.mysql.options');
+    $ca = $opts[\PDO::MYSQL_ATTR_SSL_CA] ?? env('MYSQL_ATTR_SSL_CA');
+    return [
+        'openssl'     => extension_loaded('openssl'),
+        'pdo_mysql'   => extension_loaded('pdo_mysql'),
+        'ca_path'     => $ca,
+        'ca_exists'   => $ca ? file_exists($ca) : false,
+        'certs_dir'   => is_dir(base_path('storage/certs')) ? scandir(base_path('storage/certs')) : 'tidak ada',
+    ];
+});
