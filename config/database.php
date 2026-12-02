@@ -3,10 +3,18 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
-$mysqlSslCa = env('MYSQL_ATTR_SSL_CA', base_path('certs/isrgrootx1.pem'));
+$mysqlSslCa = env('MYSQL_ATTR_SSL_CA');
 
 if (is_string($mysqlSslCa) && $mysqlSslCa !== '' && ! str_starts_with($mysqlSslCa, DIRECTORY_SEPARATOR)) {
     $mysqlSslCa = base_path($mysqlSslCa);
+}
+
+if (! is_string($mysqlSslCa) || ! is_file($mysqlSslCa)) {
+    $mysqlSslCa = base_path('certs/isrgrootx1.pem');
+}
+
+if (! is_file($mysqlSslCa)) {
+    $mysqlSslCa = null;
 }
 
 return [
