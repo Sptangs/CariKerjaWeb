@@ -1,0 +1,10 @@
+kind: wasmer.io/App.v0
+owner: YOUR_WASMER_USERNAME
+name: carikerja-api
+package: .
+
+volumes:
+  - name: storage
+    mount: /app/storage
+  - name: bootstrap-cache
+    mount: /app/bootstrap/cache
