@@ -1,33 +1,40 @@
-*.log
-.DS_Store
-.env
-.env.backup
-.env.production
-.env.docker
-.phpactor.json
-.phpunit.result.cache
-/.codex
-/.cursor/
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
-/auth.json
+# Laravel & PHP
+/vendor
 /node_modules
 /public/build
-/public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/public/fonts-manifest.dev.json
 /storage/*.key
 /storage/pail
-/vendor
+/.phpunit.cache
+.phpunit.result.cache
+.phpactor.json
 _ide_helper.php
+_ide_helper_models.php
+.meta.php
+/auth.json
 Homestead.json
 Homestead.yaml
+
+# Environment files (keep *.example templates)
+.env*
+!.env*.example
+
+# Logs & OS files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
 Thumbs.db
 
-
+# Editors & IDEs
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
 
 # Docker configuration
 .dockerignore
@@ -40,6 +47,7 @@ Thumbs.db
 AGENTS.md
 CLAUDE.md
 GEMINI.md
+/boost.json
 /docs/fe_carikerja/
 copilot-instructions.md
 *.instructions.md
@@ -49,11 +57,13 @@ copilot-instructions.md
 /.agents/
 /.claude/
 /.clinerules/
+/.codex/
 /.continue/
+/.cursor/
+/.cursorrules
 /.opencode/
 /.roo/
 /.windsurf/
-/.cursorrules
 /opencode.json
 /opencode.jsonc
 /opencode.md
