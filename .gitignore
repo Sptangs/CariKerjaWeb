@@ -1,7 +1,7 @@
 # Laravel & PHP build/runtime dependencies
 /vendor
 /node_modules
-/public/build
+# /public/build is committed because Wasmer's git deploy does not run `npm run build`.
 /public/hot
 /public/storage
 /public/fonts-manifest.dev.json
