@@ -44,3 +44,5 @@ Thumbs.db
 tests
 docs
 *.md
+
+bootstrap/cache/*.php
